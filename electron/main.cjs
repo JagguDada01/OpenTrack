@@ -34,7 +34,7 @@ function createWindow() {
       contextIsolation: true,
       webSecurity: true,
     },
-    show: false,
+    show: true,
   });
 
   const isDev = process.env.NODE_ENV === 'development';
@@ -50,6 +50,7 @@ function createWindow() {
 
   mainWindow.once('ready-to-show', () => {
     mainWindow.show();
+    mainWindow.focus();
   });
 
   mainWindow.on('closed', () => {
@@ -58,6 +59,10 @@ function createWindow() {
 }
 
 function startApp() {
+  if (process.platform === 'darwin' && app.dock) {
+    app.dock.show();
+  }
+
   protocol.handle('dipufy-media', (request) => {
     try {
       let urlPart = request.url.replace(/^dipufy-media:\/\//, '');
@@ -80,15 +85,13 @@ function startApp() {
   });
 }
 
-if (require.main === module) {
-  app.whenReady().then(startApp);
+app.whenReady().then(startApp);
 
-  app.on('window-all-closed', () => {
-    if (process.platform !== 'darwin') {
-      app.quit();
-    }
-  });
-}
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') {
+    app.quit();
+  }
+});
 
 function setupIpcHandlers() {
   // Window control
