@@ -17,12 +17,21 @@ import {
   Mic2,
   HardDrive,
   Loader2,
-  AlertCircle
+  AlertCircle,
+  ChevronUp,
+  Maximize2
 } from 'lucide-react';
 import { usePlayer } from '../context/PlayerContext';
 import { useLibrary } from '../context/LibraryContext';
 
-export default function Player({ onToggleLyrics, isLyricsOpen, onToggleQueue, isQueueOpen }) {
+export default function Player({
+  onToggleLyrics,
+  isLyricsOpen,
+  onToggleQueue,
+  isQueueOpen,
+  onExpandPlayer,
+  isExpandedPlayer
+}) {
   const {
     currentTrack,
     isPlaying,
@@ -83,12 +92,20 @@ export default function Player({ onToggleLyrics, isLyricsOpen, onToggleQueue, is
       <div className="flex items-center gap-3 w-1/4 min-w-[200px]">
         {currentTrack ? (
           <>
-            <div className="relative group shrink-0">
+            <div
+              onClick={onExpandPlayer}
+              className="relative group shrink-0 cursor-pointer"
+              title="Click to expand player view"
+            >
               <img
                 src={currentTrack.thumbnail || 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=100'}
                 alt={currentTrack.title}
                 className="w-14 h-14 rounded object-cover shadow"
               />
+              {/* Expand overlay on hover */}
+              <div className="absolute inset-0 bg-black/60 rounded flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow">
+                <ChevronUp className="w-5 h-5 text-white" />
+              </div>
               {isOfflineSource && (
                 <div
                   className="absolute bottom-1 right-1 bg-black/80 rounded-full p-0.5"
@@ -99,9 +116,13 @@ export default function Player({ onToggleLyrics, isLyricsOpen, onToggleQueue, is
               )}
             </div>
 
-            <div className="min-w-0 flex-1">
+            <div
+              onClick={onExpandPlayer}
+              className="min-w-0 flex-1 cursor-pointer"
+              title="Click to expand player view"
+            >
               <div className="flex items-center gap-1.5">
-                <p className="font-medium text-white text-sm truncate hover:underline cursor-pointer">
+                <p className="font-medium text-white text-sm truncate hover:underline hover:text-[#1db954]">
                   {currentTrack.title}
                 </p>
                 {isOfflineSource && (
@@ -110,7 +131,7 @@ export default function Player({ onToggleLyrics, isLyricsOpen, onToggleQueue, is
                   </span>
                 )}
               </div>
-              <p className="text-xs text-[#a7a7a7] truncate hover:underline hover:text-white cursor-pointer">
+              <p className="text-xs text-[#a7a7a7] truncate hover:underline hover:text-white">
                 {currentTrack.artist}
               </p>
             </div>
@@ -324,6 +345,19 @@ export default function Player({ onToggleLyrics, isLyricsOpen, onToggleQueue, is
             />
           </div>
         </div>
+
+        {/* Expand / Maximize Full Player View Button */}
+        {currentTrack && (
+          <button
+            onClick={onExpandPlayer}
+            className={`p-1.5 rounded-full transition ${
+              isExpandedPlayer ? 'text-[#1db954]' : 'text-[#b3b3b3] hover:text-white hover:bg-white/10'
+            }`}
+            title="Expand Full Player View"
+          >
+            <Maximize2 className="w-4 h-4" />
+          </button>
+        )}
       </div>
     </footer>
   );

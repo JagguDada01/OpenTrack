@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Sidebar from './components/Sidebar';
 import Navbar from './components/Navbar';
 import Player from './components/Player';
+import FullPlayerView from './components/FullPlayerView';
 import QueueDrawer from './components/QueueDrawer';
 import LyricsView from './components/LyricsView';
 import CreatePlaylistModal from './components/CreatePlaylistModal';
@@ -27,6 +28,7 @@ export default function App() {
   const [isLyricsOpen, setIsLyricsOpen] = useState(false);
   const [isQueueOpen, setIsQueueOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isFullPlayerOpen, setIsFullPlayerOpen] = useState(false);
 
   const api = window.electronAPI;
 
@@ -147,6 +149,14 @@ export default function App() {
         isLyricsOpen={isLyricsOpen}
         onToggleQueue={() => setIsQueueOpen((prev) => !prev)}
         isQueueOpen={isQueueOpen}
+        onExpandPlayer={() => setIsFullPlayerOpen((prev) => !prev)}
+        isExpandedPlayer={isFullPlayerOpen}
+      />
+
+      {/* Expanded Full Player View (covers app window without changing Mac window size) */}
+      <FullPlayerView
+        isOpen={isFullPlayerOpen}
+        onClose={() => setIsFullPlayerOpen(false)}
       />
 
       {/* Create Playlist Modal */}

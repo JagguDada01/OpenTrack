@@ -49,13 +49,16 @@ export default function SongRow({ track, index, playlist = null }) {
 
   return (
     <div
-      onDoubleClick={handlePlayClick}
-      className={`group grid grid-cols-[16px_4fr_3fr_2fr_minmax(120px,1fr)] gap-4 items-center px-4 py-2 rounded-md transition select-none text-sm ${
-        isCurrent ? 'bg-[#282828]/60 text-[#1db954]' : 'hover:bg-[#282828]/40 text-[#b3b3b3]'
+      onClick={handlePlayClick}
+      className={`group grid grid-cols-[16px_4fr_3fr_2fr_minmax(120px,1fr)] gap-4 items-center px-4 py-2.5 rounded-md transition select-none text-sm cursor-pointer ${
+        isCurrent ? 'bg-[#282828]/70 text-[#1db954]' : 'hover:bg-[#282828]/50 text-[#b3b3b3]'
       }`}
     >
       {/* 1. Track Index / Play Button / Equalizer animation */}
-      <div className="flex items-center justify-center w-4 text-xs">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="flex items-center justify-center w-4 text-xs"
+      >
         {isPlayingCurrent ? (
           <div className="flex items-end gap-[2px] h-3.5 group-hover:hidden">
             <span className="w-1 bg-[#1db954] eq-bar-1 rounded-full" />
@@ -107,7 +110,10 @@ export default function SongRow({ track, index, playlist = null }) {
       </div>
 
       {/* 4. Download Status / Offline Indicator */}
-      <div className="flex items-center gap-2 text-xs">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="flex items-center gap-2 text-xs"
+      >
         {downloadProgress ? (
           <div
             className="flex items-center gap-1.5 text-[#1db954] font-medium"
@@ -154,7 +160,11 @@ export default function SongRow({ track, index, playlist = null }) {
           <Heart className={`w-4 h-4 ${trackLiked ? 'fill-[#1db954]' : ''}`} />
         </button>
 
-        <span className="text-[#a7a7a7] w-10 text-right">
+        <span
+          onClick={(e) => e.stopPropagation()}
+          className="text-[#a7a7a7] w-10 text-right cursor-default"
+          title="Duration"
+        >
           {track.durationFormatted || '3:30'}
         </span>
 
