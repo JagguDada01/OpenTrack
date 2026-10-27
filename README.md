@@ -1,6 +1,27 @@
 # Dipufy for macOS 🎵 (Spotify Desktop Clone with Offline Storage)
 
+<p align="center">
+  <img src="./public/logo.png" width="120" height="120" alt="Dipufy Logo" />
+</p>
+
 > A high-fidelity Spotify desktop app for Mac that allows you to search, stream, and download songs directly to your local macOS storage (`~/Music/Dipufy/downloads/`) for true 100% offline playback with zero buffering.
+
+---
+
+## 📦 Download & Release (.dmg)
+
+The ready-to-install macOS release installer is located at:
+- **DMG Installer**: [`release/Dipufy-1.0.0-arm64.dmg`](file:///Users/jagjeetkumar/dipufy/release/Dipufy-1.0.0-arm64.dmg)
+- **Standalone App Bundle**: [`release/mac-arm64/Dipufy.app`](file:///Users/jagjeetkumar/dipufy/release/mac-arm64/Dipufy.app)
+
+To open or install it:
+1. Double-click [`Dipufy-1.0.0-arm64.dmg`](file:///Users/jagjeetkumar/dipufy/release/Dipufy-1.0.0-arm64.dmg)
+2. Drag **Dipufy** to your **Applications** folder.
+
+To rebuild the DMG anytime:
+```bash
+npm run dist
+```
 
 ---
 
