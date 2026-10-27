@@ -10,7 +10,8 @@
     "build": "vite build",
     "prestart": "npm run build",
     "start": "electron .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dist": "npm run build && electron-builder --mac"
   },
   "keywords": [],
   "type": "commonjs",
@@ -26,6 +27,7 @@
     "concurrently": "^10.0.6",
     "cross-env": "^10.1.0",
     "electron": "^45.0.0",
+    "electron-builder": "^26.18.0",
     "postcss": "^8.5.32",
     "tailwindcss": "^4.3.3",
     "vite": "^8.3.5",

@@ -105,10 +105,8 @@ export default function Navbar({
         </button>
 
         {/* User Avatar pill */}
-        <div className="flex items-center gap-2 bg-[#1f1f1f] hover:bg-[#2a2a2a] pl-1 pr-3 py-1 rounded-full cursor-pointer transition border border-white/5">
-          <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#1db954] to-emerald-400 flex items-center justify-center font-bold text-xs text-black">
-            D
-          </div>
+        <div className="flex items-center gap-2 bg-[#1f1f1f] hover:bg-[#2a2a2a] pl-1.5 pr-3 py-1 rounded-full cursor-pointer transition border border-white/5">
+          <img src="./logo.png" alt="Dipufy" className="w-5 h-5 rounded-full object-cover" />
           <span className="text-xs font-semibold text-white">Dipufy Mac</span>
         </div>
       </div>

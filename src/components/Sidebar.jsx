@@ -31,8 +31,15 @@ export default function Sidebar({ currentView, setView, setSelectedPlaylistId, o
 
   return (
     <aside className="w-64 bg-black flex flex-col h-full border-r border-[#222] select-none text-sm z-20">
-      {/* Mac Traffic Lights spacer */}
-      <div className="h-10 drag-region w-full flex items-center px-4" />
+      {/* Mac Traffic Lights spacer & Logo */}
+      <div className="h-14 drag-region w-full flex items-center justify-between px-4 pt-1">
+        <div className="w-16" /> {/* Spacer for Mac traffic lights */}
+        <div className="flex items-center gap-2 no-drag">
+          <img src="./logo.png" alt="Dipufy" className="w-7 h-7 rounded-full shadow-md" />
+          <span className="font-extrabold text-white text-sm tracking-tight">Dipufy</span>
+        </div>
+        <div className="w-4" />
+      </div>
 
       {/* Main Top Nav */}
       <div className="bg-[#121212] mx-2 rounded-lg p-3 space-y-3">

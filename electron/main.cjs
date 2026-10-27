@@ -20,6 +20,9 @@ protocol.registerSchemesAsPrivileged([
 let mainWindow = null;
 
 function createWindow() {
+  const iconPath = path.join(__dirname, '../build/icon.icns');
+  const iconPng = path.join(__dirname, '../build/icon.png');
+
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 840,
@@ -28,6 +31,7 @@ function createWindow() {
     titleBarStyle: 'hiddenInset',
     trafficLightPosition: { x: 16, y: 16 },
     backgroundColor: '#121212',
+    icon: process.platform === 'darwin' ? iconPath : iconPng,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       nodeIntegration: false,
@@ -60,6 +64,10 @@ function createWindow() {
 
 function startApp() {
   if (process.platform === 'darwin' && app.dock) {
+    const iconPng = path.join(__dirname, '../build/icon.png');
+    try {
+      app.dock.setIcon(iconPng);
+    } catch (e) {}
     app.dock.show();
   }
 
