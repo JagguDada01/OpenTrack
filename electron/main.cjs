@@ -23,11 +23,16 @@ function createWindow() {
   const iconPath = path.join(__dirname, '../build/icon.icns');
   const iconPng = path.join(__dirname, '../build/icon.png');
 
+  const settings = musicService.readJson('settings.json') || {};
+  const bounds = settings.windowBounds || { width: 960, height: 850 };
+
   mainWindow = new BrowserWindow({
-    width: 1280,
-    height: 840,
-    minWidth: 960,
-    minHeight: 640,
+    width: bounds.width || 960,
+    height: bounds.height || 850,
+    x: bounds.x,
+    y: bounds.y,
+    minWidth: 780,
+    minHeight: 580,
     titleBarStyle: 'hiddenInset',
     trafficLightPosition: { x: 16, y: 16 },
     backgroundColor: '#121212',
@@ -40,6 +45,19 @@ function createWindow() {
     },
     show: true,
   });
+
+  const saveBounds = () => {
+    if (!mainWindow || mainWindow.isDestroyed() || mainWindow.isMaximized()) return;
+    try {
+      const currentBounds = mainWindow.getBounds();
+      const currentSettings = musicService.readJson('settings.json') || {};
+      currentSettings.windowBounds = currentBounds;
+      musicService.writeJson('settings.json', currentSettings);
+    } catch (e) {}
+  };
+
+  mainWindow.on('resize', saveBounds);
+  mainWindow.on('move', saveBounds);
 
   const isDev = process.env.NODE_ENV === 'development';
 
