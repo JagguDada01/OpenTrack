@@ -1,5 +1,7 @@
 const { app, BrowserWindow, ipcMain, protocol, net, shell } = require('electron');
 const path = require('path');
+const fs = require('fs');
+const { Readable } = require('stream');
 const { pathToFileURL } = require('url');
 const musicService = require('./musicService.cjs');
 
@@ -96,7 +98,52 @@ function startApp() {
       if (!filePath.startsWith('/')) {
         filePath = '/' + filePath;
       }
-      return net.fetch(pathToFileURL(filePath).toString());
+
+      if (!fs.existsSync(filePath)) {
+        return new Response('File not found', { status: 404 });
+      }
+
+      const stat = fs.statSync(filePath);
+      const fileSize = stat.size;
+      const rangeHeader = request.headers.get('range');
+
+      const ext = path.extname(filePath).toLowerCase();
+      const contentType = ext === '.mp3' ? 'audio/mpeg' : ext === '.m4a' ? 'audio/mp4' : ext === '.jpg' || ext === '.jpeg' ? 'image/jpeg' : 'audio/mpeg';
+
+      if (rangeHeader) {
+        const match = rangeHeader.match(/bytes=(\d+)-(\d*)/);
+        if (match) {
+          const start = parseInt(match[1], 10);
+          const end = match[2] ? parseInt(match[2], 10) : fileSize - 1;
+          const chunkSize = end - start + 1;
+
+          const fileStream = fs.createReadStream(filePath, { start, end });
+          const webStream = Readable.toWeb(fileStream);
+
+          return new Response(webStream, {
+            status: 206,
+            statusText: 'Partial Content',
+            headers: {
+              'Content-Range': `bytes ${start}-${end}/${fileSize}`,
+              'Accept-Ranges': 'bytes',
+              'Content-Length': String(chunkSize),
+              'Content-Type': contentType,
+            },
+          });
+        }
+      }
+
+      const fileStream = fs.createReadStream(filePath);
+      const webStream = Readable.toWeb(fileStream);
+
+      return new Response(webStream, {
+        status: 200,
+        headers: {
+          'Content-Length': String(fileSize),
+          'Accept-Ranges': 'bytes',
+          'Content-Type': contentType,
+        },
+      });
     } catch (e) {
       console.error('Error handling dipufy-media protocol:', e);
       return new Response('File not found', { status: 404 });

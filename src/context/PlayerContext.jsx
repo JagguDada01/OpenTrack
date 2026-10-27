@@ -23,6 +23,21 @@ export function PlayerProvider({ children }) {
   const audioRef = useRef(null);
   const api = window.electronAPI;
 
+  // Refs to avoid stale closures in audio event listeners
+  const queueRef = useRef([]);
+  const queueIndexRef = useRef(0);
+  const repeatModeRef = useRef('off');
+  const isShuffleRef = useRef(false);
+  const currentTrackRef = useRef(null);
+  const durationRef = useRef(0);
+
+  useEffect(() => { queueRef.current = queue; }, [queue]);
+  useEffect(() => { queueIndexRef.current = queueIndex; }, [queueIndex]);
+  useEffect(() => { repeatModeRef.current = repeatMode; }, [repeatMode]);
+  useEffect(() => { isShuffleRef.current = isShuffle; }, [isShuffle]);
+  useEffect(() => { currentTrackRef.current = currentTrack; }, [currentTrack]);
+  useEffect(() => { durationRef.current = duration; }, [duration]);
+
   if (!audioRef.current) {
     audioRef.current = new Audio();
     audioRef.current.preload = 'auto';
@@ -35,27 +50,98 @@ export function PlayerProvider({ children }) {
     }
   }, [volume]);
 
+  // Next Track logic
+  const nextTrack = useCallback(() => {
+    const q = queueRef.current;
+    if (!q || q.length === 0) return;
+
+    let nextIdx = queueIndexRef.current + 1;
+    if (isShuffleRef.current && q.length > 1) {
+      let rand = Math.floor(Math.random() * q.length);
+      while (rand === queueIndexRef.current && q.length > 1) {
+        rand = Math.floor(Math.random() * q.length);
+      }
+      nextIdx = rand;
+    } else if (nextIdx >= q.length) {
+      if (repeatModeRef.current === 'all') {
+        nextIdx = 0;
+      } else {
+        return; // reached end of playlist
+      }
+    }
+
+    const nextTr = q[nextIdx];
+    if (nextTr) {
+      queueIndexRef.current = nextIdx;
+      setQueueIndex(nextIdx);
+      playTrack(nextTr);
+    }
+  }, []);
+
+  // Previous Track logic
+  const previousTrack = useCallback(() => {
+    const audio = audioRef.current;
+    if (audio && audio.currentTime > 3) {
+      audio.currentTime = 0;
+      setCurrentTime(0);
+      return;
+    }
+
+    const q = queueRef.current;
+    if (!q || q.length === 0) return;
+
+    let prevIdx = queueIndexRef.current - 1;
+    if (prevIdx < 0) {
+      prevIdx = repeatModeRef.current === 'all' ? q.length - 1 : 0;
+    }
+
+    const prevTr = q[prevIdx];
+    if (prevTr) {
+      queueIndexRef.current = prevIdx;
+      setQueueIndex(prevIdx);
+      playTrack(prevTr);
+    }
+  }, []);
+
   // Audio event listeners
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
+    const handleEnded = () => {
+      if (repeatModeRef.current === 'one') {
+        audio.currentTime = 0;
+        setCurrentTime(0);
+        audio.play().catch(console.error);
+        return;
+      }
+      nextTrack();
+    };
+
     const handleTimeUpdate = () => {
-      setCurrentTime(audio.currentTime);
+      const cur = audio.currentTime;
+      const total = durationRef.current || currentTrackRef.current?.duration || 0;
+
+      // Autoplay next song if elapsed reaches or exceeds duration
+      if (total > 0 && cur >= total) {
+        setCurrentTime(total);
+        handleEnded();
+        return;
+      }
+
+      setCurrentTime(cur);
     };
 
     const handleDurationChange = () => {
-      if (audio.duration && !isNaN(audio.duration)) {
-        setDuration(audio.duration);
-      }
-    };
-
-    const handleEnded = () => {
-      if (repeatMode === 'one') {
-        audio.currentTime = 0;
-        audio.play().catch(console.error);
-      } else {
-        nextTrack();
+      if (audio.duration && !isNaN(audio.duration) && isFinite(audio.duration)) {
+        const trackDur = currentTrackRef.current?.duration;
+        if (!trackDur || Math.abs(audio.duration - trackDur) < 30) {
+          setDuration(audio.duration);
+          durationRef.current = audio.duration;
+        } else if (trackDur) {
+          setDuration(trackDur);
+          durationRef.current = trackDur;
+        }
       }
     };
 
@@ -81,7 +167,7 @@ export function PlayerProvider({ children }) {
       audio.removeEventListener('playing', handlePlaying);
       audio.removeEventListener('pause', handlePause);
     };
-  }, [repeatMode]);
+  }, [nextTrack]);
 
   // Play a track and optionally set a new playlist/queue
   const playTrack = async (track, newQueue = null) => {
@@ -91,20 +177,30 @@ export function PlayerProvider({ children }) {
 
     if (newQueue && Array.isArray(newQueue)) {
       setQueue(newQueue);
+      queueRef.current = newQueue;
       const idx = newQueue.findIndex((t) => t.id === track.id);
-      setQueueIndex(idx >= 0 ? idx : 0);
+      const activeIdx = idx >= 0 ? idx : 0;
+      setQueueIndex(activeIdx);
+      queueIndexRef.current = activeIdx;
     }
 
     setCurrentTrack(track);
+    currentTrackRef.current = track;
+
+    // Set initial duration from metadata immediately
+    const initialDur = track.duration || 0;
+    setDuration(initialDur);
+    durationRef.current = initialDur;
+    setCurrentTime(0);
 
     try {
       const audio = audioRef.current;
+      audio.currentTime = 0;
       let streamSource = '';
       let isLocal = false;
 
       // Check if track is already downloaded locally
       if (track.localAudioPath || isDownloaded(track.id)) {
-        // Form dipufy-media:// URL for local file
         const filePath = track.localAudioPath || (await api?.getDownloadedTracks())?.find((t) => t.id === track.id)?.localAudioPath;
         if (filePath) {
           streamSource = `dipufy-media://${filePath}`;
@@ -174,8 +270,14 @@ export function PlayerProvider({ children }) {
   const seek = (seconds) => {
     const audio = audioRef.current;
     if (!audio) return;
-    audio.currentTime = seconds;
-    setCurrentTime(seconds);
+    const maxDur = durationRef.current || currentTrackRef.current?.duration || 100;
+    const clamped = Math.max(0, Math.min(maxDur, seconds));
+    try {
+      audio.currentTime = clamped;
+      setCurrentTime(clamped);
+    } catch (err) {
+      console.warn('Seek error:', err);
+    }
   };
 
   const setVolume = (val) => {
@@ -199,43 +301,6 @@ export function PlayerProvider({ children }) {
       setIsMuted(true);
     }
   };
-
-  const nextTrack = useCallback(() => {
-    if (!queue || queue.length === 0) return;
-
-    let nextIdx = queueIndex + 1;
-    if (isShuffle) {
-      nextIdx = Math.floor(Math.random() * queue.length);
-    } else if (nextIdx >= queue.length) {
-      if (repeatMode === 'all') {
-        nextIdx = 0;
-      } else {
-        return; // reached end of playlist
-      }
-    }
-
-    setQueueIndex(nextIdx);
-    playTrack(queue[nextIdx]);
-  }, [queue, queueIndex, isShuffle, repeatMode]);
-
-  const previousTrack = useCallback(() => {
-    const audio = audioRef.current;
-    // If more than 3 seconds in, restart current track like Spotify does
-    if (audio && audio.currentTime > 3) {
-      audio.currentTime = 0;
-      setCurrentTime(0);
-      return;
-    }
-
-    if (!queue || queue.length === 0) return;
-    let prevIdx = queueIndex - 1;
-    if (prevIdx < 0) {
-      prevIdx = repeatMode === 'all' ? queue.length - 1 : 0;
-    }
-
-    setQueueIndex(prevIdx);
-    playTrack(queue[prevIdx]);
-  }, [queue, queueIndex, repeatMode]);
 
   const toggleShuffle = () => setIsShuffle((prev) => !prev);
 

@@ -58,6 +58,7 @@ export default function Player({
   const { isLiked, toggleLike, isDownloaded, downloadTrack, downloadProgressMap } = useLibrary();
 
   const [isHoveringSeek, setIsHoveringSeek] = useState(false);
+  const [seekingTime, setSeekingTime] = useState(null);
 
   const formatTime = (secs) => {
     if (!secs || isNaN(secs)) return '0:00';
@@ -66,7 +67,8 @@ export default function Player({
     return `${m}:${s < 10 ? '0' : ''}${s}`;
   };
 
-  const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
+  const displayTime = seekingTime !== null ? seekingTime : currentTime;
+  const progressPercent = duration > 0 ? Math.min(100, Math.max(0, (displayTime / duration) * 100)) : 0;
 
   const trackIsLiked = currentTrack ? isLiked(currentTrack.id) : false;
   const trackIsDownloaded = currentTrack ? isDownloaded(currentTrack.id) : false;
@@ -237,14 +239,20 @@ export default function Player({
 
         {/* Seek Progress Bar */}
         <div className="w-full flex items-center gap-2 text-[11px] text-[#a7a7a7] font-medium font-mono">
-          <span className="w-9 text-right">{formatTime(currentTime)}</span>
+          <span className="w-9 text-right">{formatTime(displayTime)}</span>
           <div
             className="relative flex-1 h-3 flex items-center cursor-pointer group"
             onMouseEnter={() => setIsHoveringSeek(true)}
             onMouseLeave={() => setIsHoveringSeek(false)}
+            onClick={(e) => {
+              if (!duration) return;
+              const rect = e.currentTarget.getBoundingClientRect();
+              const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+              seek(pct * duration);
+            }}
           >
             {/* Background track */}
-            <div className="w-full h-1 bg-[#4d4d4d] rounded-full overflow-hidden">
+            <div className="w-full h-1 bg-[#4d4d4d] rounded-full overflow-hidden pointer-events-none">
               <div
                 className={`h-full transition-all duration-75 ${
                   isHoveringSeek ? 'bg-[#1db954]' : 'bg-white'
@@ -257,8 +265,15 @@ export default function Player({
               type="range"
               min={0}
               max={duration || 100}
-              value={currentTime}
-              onChange={(e) => seek(parseFloat(e.target.value))}
+              step={0.1}
+              value={displayTime}
+              onPointerDown={() => setSeekingTime(currentTime)}
+              onChange={(e) => setSeekingTime(parseFloat(e.target.value))}
+              onPointerUp={(e) => {
+                const val = parseFloat(e.target.value);
+                seek(val);
+                setSeekingTime(null);
+              }}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
             />
           </div>

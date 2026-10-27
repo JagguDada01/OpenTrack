@@ -62,6 +62,7 @@ export default function FullPlayerView({ isOpen, onClose }) {
   const [lyricsData, setLyricsData] = useState(null);
   const [lyricsLoading, setLyricsLoading] = useState(false);
   const [isHoveringSeek, setIsHoveringSeek] = useState(false);
+  const [seekingTime, setSeekingTime] = useState(null);
   const activeLyricRef = useRef(null);
 
   const api = window.electronAPI;
@@ -148,7 +149,8 @@ export default function FullPlayerView({ isOpen, onClose }) {
     return `${m}:${s < 10 ? '0' : ''}${s}`;
   };
 
-  const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
+  const displayTime = seekingTime !== null ? seekingTime : currentTime;
+  const progressPercent = duration > 0 ? Math.min(100, Math.max(0, (displayTime / duration) * 100)) : 0;
   const trackLiked = isLiked(currentTrack.id);
   const trackDownloaded = isDownloaded(currentTrack.id);
   const downloadProgress = downloadProgressMap[currentTrack.id];
@@ -292,8 +294,14 @@ export default function FullPlayerView({ isOpen, onClose }) {
                 className="relative w-full h-4 flex items-center cursor-pointer group"
                 onMouseEnter={() => setIsHoveringSeek(true)}
                 onMouseLeave={() => setIsHoveringSeek(false)}
+                onClick={(e) => {
+                  if (!duration) return;
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                  seek(pct * duration);
+                }}
               >
-                <div className="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
+                <div className="w-full h-1.5 bg-white/20 rounded-full overflow-hidden pointer-events-none">
                   <div
                     className={`h-full transition-all duration-75 ${
                       isHoveringSeek ? 'bg-[#1db954]' : 'bg-white'
@@ -305,13 +313,20 @@ export default function FullPlayerView({ isOpen, onClose }) {
                   type="range"
                   min={0}
                   max={duration || 100}
-                  value={currentTime}
-                  onChange={(e) => seek(parseFloat(e.target.value))}
+                  step={0.1}
+                  value={displayTime}
+                  onPointerDown={() => setSeekingTime(currentTime)}
+                  onChange={(e) => setSeekingTime(parseFloat(e.target.value))}
+                  onPointerUp={(e) => {
+                    const val = parseFloat(e.target.value);
+                    seek(val);
+                    setSeekingTime(null);
+                  }}
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                 />
               </div>
               <div className="flex items-center justify-between text-xs font-mono text-[#a7a7a7]">
-                <span>{formatTime(currentTime)}</span>
+                <span>{formatTime(displayTime)}</span>
                 <span>{formatTime(duration)}</span>
               </div>
             </div>
