@@ -72,3 +72,59 @@ input[type="range"] {
 .eq-bar-1 { animation: eqBar1 0.8s ease-in-out infinite; }
 .eq-bar-2 { animation: eqBar2 0.7s ease-in-out infinite; }
 .eq-bar-3 { animation: eqBar3 0.9s ease-in-out infinite; }
+
+/* Hide scrollbars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+}
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+/* Lyrics fading mask & 3D Bulge effect */
+.lyrics-mask {
+  mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+}
+
+.lyrics-line {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.5s ease-out,
+              opacity 0.5s ease-out,
+              filter 0.5s ease-out;
+  transform-origin: center center;
+  will-change: transform, opacity, filter;
+}
+
+.lyrics-line-active {
+  transform: scale(1.18);
+  color: #ffffff;
+  opacity: 1;
+  font-weight: 900;
+  filter: drop-shadow(0 4px 24px rgba(255, 255, 255, 0.6));
+}
+
+.lyrics-line-near {
+  transform: scale(1.02);
+  color: rgba(255, 255, 255, 0.7);
+  opacity: 0.7;
+  font-weight: 700;
+  filter: blur(0.3px);
+}
+
+.lyrics-line-mid {
+  transform: scale(0.92);
+  color: rgba(255, 255, 255, 0.38);
+  opacity: 0.38;
+  font-weight: 600;
+  filter: blur(0.8px);
+}
+
+.lyrics-line-far {
+  transform: scale(0.84);
+  color: rgba(255, 255, 255, 0.18);
+  opacity: 0.18;
+  font-weight: 500;
+  filter: blur(1.4px);
+}

@@ -3,10 +3,11 @@ import { X, Mic2, Loader2 } from 'lucide-react';
 import { usePlayer } from '../context/PlayerContext';
 
 export default function LyricsView({ isOpen, onClose }) {
-  const { currentTrack, currentTime } = usePlayer();
+  const { currentTrack, currentTime, seek } = usePlayer();
   const [lyricsData, setLyricsData] = useState(null);
   const [loading, setLoading] = useState(false);
   const activeLineRef = useRef(null);
+  const containerRef = useRef(null);
 
   const api = window.electronAPI;
 
@@ -72,12 +73,15 @@ export default function LyricsView({ isOpen, onClose }) {
     }
   }
 
-  // Auto scroll to active line
+  // Auto scroll to active line smoothly
   useEffect(() => {
-    if (activeLineRef.current) {
-      activeLineRef.current.scrollIntoView({
+    if (activeLineRef.current && containerRef.current) {
+      const container = containerRef.current;
+      const activeEl = activeLineRef.current;
+      const targetScroll = activeEl.offsetTop - (container.clientHeight / 2) + (activeEl.clientHeight / 2);
+      container.scrollTo({
+        top: Math.max(0, targetScroll),
         behavior: 'smooth',
-        block: 'center',
       });
     }
   }, [activeIndex]);
@@ -85,9 +89,9 @@ export default function LyricsView({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-b from-[#1b2b34] via-[#121c21] to-[#121212] z-30 flex flex-col pb-24 pt-16 px-8 select-none overflow-hidden transition-all duration-500">
+    <div className="fixed inset-0 bg-gradient-to-b from-[#1b2b34] via-[#121c21] to-[#121212] z-40 flex flex-col pb-24 pt-16 px-8 select-none overflow-hidden transition-all duration-500">
       {/* Top Header */}
-      <div className="flex items-center justify-between py-4 border-b border-white/10">
+      <div className="flex items-center justify-between py-4 border-b border-white/10 max-w-4xl mx-auto w-full">
         <div className="flex items-center gap-3">
           <Mic2 className="w-6 h-6 text-[#1db954]" />
           <div>
@@ -98,35 +102,37 @@ export default function LyricsView({ isOpen, onClose }) {
         <button
           onClick={onClose}
           className="w-9 h-9 rounded-full bg-black/40 hover:bg-black/80 flex items-center justify-center text-white transition"
+          title="Close (Esc)"
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
-      {/* Lyrics Content */}
-      <div className="flex-1 overflow-y-auto py-8 max-w-3xl mx-auto w-full text-center scrollbar-none">
+      {/* Lyrics Content with 3D Center Bulge and Fading Mask */}
+      <div
+        ref={containerRef}
+        className="flex-1 overflow-y-auto no-scrollbar lyrics-mask py-[40vh] max-w-3xl mx-auto w-full text-center"
+      >
         {loading ? (
           <div className="h-full flex flex-col items-center justify-center gap-3 text-[#a7a7a7]">
             <Loader2 className="w-8 h-8 animate-spin text-[#1db954]" />
             <p className="text-sm">Fetching lyrics from LRCLIB...</p>
           </div>
         ) : parsedSyncedLyrics ? (
-          <div className="space-y-6 py-12">
+          <div className="space-y-4 w-full">
             {parsedSyncedLyrics.map((item, idx) => {
-              const isActive = idx === activeIndex;
-              const isPast = idx < activeIndex;
+              const distance = activeIndex >= 0 ? Math.abs(idx - activeIndex) : 999;
+              let lineClass = 'lyrics-line-far';
+              if (distance === 0) lineClass = 'lyrics-line-active';
+              else if (distance === 1) lineClass = 'lyrics-line-near';
+              else if (distance === 2) lineClass = 'lyrics-line-mid';
 
               return (
                 <p
                   key={idx}
-                  ref={isActive ? activeLineRef : null}
-                  className={`text-2xl font-bold transition-all duration-300 leading-relaxed cursor-pointer ${
-                    isActive
-                      ? 'text-white scale-110 drop-shadow-[0_2px_12px_rgba(255,255,255,0.4)]'
-                      : isPast
-                      ? 'text-white/40 hover:text-white/70'
-                      : 'text-white/30 hover:text-white/60'
-                  }`}
+                  ref={idx === activeIndex ? activeLineRef : null}
+                  onClick={() => seek(item.time)}
+                  className={`lyrics-line ${lineClass} text-2xl sm:text-3xl my-6 leading-relaxed cursor-pointer hover:opacity-90 hover:scale-[1.04]`}
                 >
                   {item.text}
                 </p>

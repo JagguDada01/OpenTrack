@@ -64,6 +64,7 @@ export default function FullPlayerView({ isOpen, onClose }) {
   const [isHoveringSeek, setIsHoveringSeek] = useState(false);
   const [seekingTime, setSeekingTime] = useState(null);
   const activeLyricRef = useRef(null);
+  const lyricsContainerRef = useRef(null);
 
   const api = window.electronAPI;
 
@@ -134,11 +135,18 @@ export default function FullPlayerView({ isOpen, onClose }) {
     }
   }
 
+  // Smoothly center the active lyric line with bulge animation
   useEffect(() => {
-    if (activeLyricRef.current) {
-      activeLyricRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (activeLyricRef.current && lyricsContainerRef.current) {
+      const container = lyricsContainerRef.current;
+      const activeEl = activeLyricRef.current;
+      const targetScroll = activeEl.offsetTop - (container.clientHeight / 2) + (activeEl.clientHeight / 2);
+      container.scrollTo({
+        top: Math.max(0, targetScroll),
+        behavior: 'smooth',
+      });
     }
-  }, [activeIndex]);
+  }, [activeIndex, activeTab]);
 
   if (!isOpen || !currentTrack) return null;
 
@@ -421,30 +429,30 @@ export default function FullPlayerView({ isOpen, onClose }) {
 
         {/* TAB 2: SYNCHRONIZED LYRICS VIEW */}
         {activeTab === 'lyrics' && (
-          <div className="w-full max-w-2xl flex-1 flex flex-col items-center justify-center text-center overflow-y-auto py-8">
+          <div
+            ref={lyricsContainerRef}
+            className="w-full max-w-3xl flex-1 overflow-y-auto no-scrollbar lyrics-mask py-[38vh] px-4 text-center select-none"
+          >
             {lyricsLoading ? (
-              <div className="flex flex-col items-center gap-3 text-[#a7a7a7]">
+              <div className="flex flex-col items-center justify-center py-20 gap-3 text-[#a7a7a7]">
                 <Loader2 className="w-8 h-8 animate-spin text-[#1db954]" />
                 <p className="text-sm">Loading synchronized lyrics...</p>
               </div>
             ) : parsedSyncedLyrics ? (
-              <div className="space-y-6 py-12 w-full">
+              <div className="space-y-3 w-full">
                 {parsedSyncedLyrics.map((item, idx) => {
-                  const isActive = idx === activeIndex;
-                  const isPast = idx < activeIndex;
+                  const distance = activeIndex >= 0 ? Math.abs(idx - activeIndex) : 999;
+                  let lineClass = 'lyrics-line-far';
+                  if (distance === 0) lineClass = 'lyrics-line-active';
+                  else if (distance === 1) lineClass = 'lyrics-line-near';
+                  else if (distance === 2) lineClass = 'lyrics-line-mid';
 
                   return (
                     <p
                       key={idx}
-                      ref={isActive ? activeLyricRef : null}
+                      ref={idx === activeIndex ? activeLyricRef : null}
                       onClick={() => seek(item.time)}
-                      className={`text-2xl sm:text-3xl font-extrabold transition-all duration-300 leading-relaxed cursor-pointer ${
-                        isActive
-                          ? 'text-white scale-105 drop-shadow-[0_2px_16px_rgba(255,255,255,0.6)]'
-                          : isPast
-                          ? 'text-white/40 hover:text-white/70'
-                          : 'text-white/20 hover:text-white/50'
-                      }`}
+                      className={`lyrics-line ${lineClass} text-2xl sm:text-3xl my-6 leading-relaxed cursor-pointer hover:opacity-90 hover:scale-[1.04]`}
                     >
                       {item.text}
                     </p>
@@ -456,7 +464,7 @@ export default function FullPlayerView({ isOpen, onClose }) {
                 {lyricsData.plainLyrics}
               </div>
             ) : (
-              <p className="text-[#777] text-sm">No lyrics found for this song.</p>
+              <p className="text-[#777] text-sm py-20">No lyrics found for this song.</p>
             )}
           </div>
         )}
