@@ -3,254 +3,270 @@ import {
   Home,
   Search,
   Library,
+  History,
   Plus,
   Heart,
   ArrowDownToLine,
   Music,
   FolderOpen,
-  WifiOff,
   Trash2,
-  ListMusic
+  ListMusic,
+  FolderInput
 } from 'lucide-react';
 import { useLibrary } from '../context/LibraryContext';
 import { usePlayer } from '../context/PlayerContext';
 
-export default function Sidebar({ currentView, setView, setSelectedPlaylistId, onOpenCreateModal }) {
+export default function Sidebar({ currentView, setView, selectedPlaylistId, onOpenCreateModal, onOpenImportModal, ambientTheme = 'default', isDark = true }) {
   const {
     playlists,
     likedSongs,
     downloadedTracks,
+    recentTracks = [],
     storageStats,
     openDownloadsFolder,
-    isOfflineOnly,
-    toggleOfflineOnly,
     deletePlaylist
   } = useLibrary();
-  const { currentTrack, isPlaying } = usePlayer();
+  const { currentTrack, isPlaying, playTrack } = usePlayer();
   const [filterType, setFilterType] = useState('all'); // 'all' | 'playlists' | 'downloaded'
 
+  const sidebarBg = !isDark
+    ? 'bg-[#eceef1] text-[#1f2937] border-r border-[#dcdfe4]'
+    : ambientTheme === 'greenish'
+    ? 'bg-[#08120c] text-white border-r border-white/5'
+    : ambientTheme === 'midnight'
+    ? 'bg-[#0b0813] text-white border-r border-white/5'
+    : ambientTheme === 'ocean'
+    ? 'bg-[#060e15] text-white border-r border-white/5'
+    : ambientTheme === 'sunset'
+    ? 'bg-[#10060c] text-white border-r border-white/5'
+    : 'bg-[#0a0b0d] text-white border-r border-white/5';
+
   return (
-    <aside className="w-64 bg-black flex flex-col h-full border-r border-[#222] select-none text-sm z-20">
-      {/* Mac Traffic Lights spacer & Logo */}
-      <div className="h-14 drag-region w-full flex items-center justify-between px-4 pt-1">
-        <div className="w-16" /> {/* Spacer for Mac traffic lights */}
-        <div className="flex items-center gap-2 no-drag">
-          <img src="./logo.png" alt="Dipufy" className="w-7 h-7 rounded-full shadow-md" />
-          <span className="font-extrabold text-white text-sm tracking-tight">Dipufy</span>
-        </div>
-        <div className="w-4" />
+    <aside className={`hidden md:flex w-64 ${sidebarBg} flex-col h-full select-none text-sm z-20 shrink-0 transition-colors duration-300`}>
+      {/* Top spacer for macOS traffic lights */}
+      <div className="h-10 pt-3.5 pl-4 drag-region w-full shrink-0" />
+
+      {/* Big OpenTrack Brand Logo (Centered) */}
+      <div className="flex items-center justify-center gap-3 px-4 mb-5 no-drag">
+        <img
+          src="./logo.png"
+          alt="OpenTrack"
+          loading="eager"
+          decoding="sync"
+          className="w-9 h-9 rounded-full shadow-[0_0_15px_rgba(29,185,84,0.35)] object-cover"
+        />
+        <span className={`font-extrabold text-xl tracking-tight ${!isDark ? 'text-[#111827]' : 'text-white'}`}>
+          Open<span className="text-[#10b981]">Track</span>
+        </span>
       </div>
 
-      {/* Main Top Nav */}
-      <div className="bg-[#121212] mx-2 rounded-lg p-3 space-y-3">
-        <button
-          onClick={() => setView('home')}
-          className={`flex items-center gap-4 w-full font-semibold transition px-2 py-1.5 rounded-md ${
-            currentView === 'home'
-              ? 'text-white bg-[#282828]'
-              : 'text-[#b3b3b3] hover:text-white hover:bg-[#1a1a1a]'
-          }`}
-        >
-          <Home className="w-6 h-6" />
-          <span>Home</span>
-        </button>
-
-        <button
-          onClick={() => setView('search')}
-          className={`flex items-center gap-4 w-full font-semibold transition px-2 py-1.5 rounded-md ${
-            currentView === 'search'
-              ? 'text-white bg-[#282828]'
-              : 'text-[#b3b3b3] hover:text-white hover:bg-[#1a1a1a]'
-          }`}
-        >
-          <Search className="w-6 h-6" />
-          <span>Search</span>
-        </button>
-      </div>
-
-      {/* Library Container */}
-      <div className="bg-[#121212] mx-2 mt-2 rounded-lg flex-1 flex flex-col overflow-hidden">
-        {/* Library Header */}
-        <div className="p-3 flex items-center justify-between border-b border-[#202020]">
-          <button
-            onClick={() => setView('library')}
-            className="flex items-center gap-2 text-[#b3b3b3] hover:text-white transition font-semibold"
-          >
-            <Library className="w-6 h-6" />
-            <span>Your Library</span>
-          </button>
-          <div className="flex items-center gap-1">
+      {/* Main Navigation List */}
+      <div className="px-3 space-y-1.5 no-drag">
+        {[
+          { id: 'home', label: 'Home', icon: Home },
+          { id: 'search', label: 'Search', icon: Search },
+          { id: 'library', label: 'Your Library', icon: Library },
+          { id: 'recents', label: 'Recents', icon: History },
+        ].map((item) => {
+          const Icon = item.icon;
+          const isActive = currentView === item.id;
+          return (
             <button
-              onClick={onOpenCreateModal}
-              title="Create playlist"
-              className="p-1.5 rounded-full text-[#b3b3b3] hover:text-white hover:bg-[#282828] transition"
+              key={item.id}
+              onClick={() => setView(item.id)}
+              className={`flex items-center gap-3.5 w-full font-semibold transition px-3.5 py-2.5 rounded-xl text-sm cursor-pointer ${
+                isActive
+                  ? !isDark
+                    ? 'bg-[#dcfce7] text-[#065f46] border border-[#a7f3d0] shadow-sm font-bold'
+                    : 'bg-[#12281d] text-white border border-[#1ed760]/20 shadow-sm'
+                  : !isDark
+                  ? 'text-[#4b5563] hover:text-[#111827] hover:bg-black/5'
+                  : 'text-[#a7a7a7] hover:text-white hover:bg-white/5'
+              }`}
             >
-              <Plus className="w-5 h-5" />
+              <Icon className={`w-5 h-5 ${isActive ? (isDark ? 'text-[#1ed760]' : 'text-[#059669]') : (isDark ? 'text-[#a7a7a7]' : 'text-[#6b7280]')}`} />
+              <span>{item.label}</span>
             </button>
+          );
+        })}
+      </div>
+
+      {/* PLAYLISTS Section Header */}
+      <div className="pt-6 pb-2 px-4 flex items-center justify-between no-drag">
+        <span className={`text-[11px] font-bold tracking-wider uppercase ${!isDark ? 'text-[#8a92a0]' : 'text-[#666]'}`}>PLAYLISTS</span>
+        <div className="flex items-center gap-1">
+          {onOpenImportModal && (
+            <button
+              onClick={onOpenImportModal}
+              title="Import playlist (Spotify, YouTube, Apple Music, File)"
+              className={`w-6 h-6 rounded-md flex items-center justify-center transition cursor-pointer ${!isDark ? 'bg-black/5 hover:bg-black/10 text-[#4b5563]' : 'bg-white/5 hover:bg-white/10 text-[#a7a7a7] hover:text-[#1ed760]'}`}
+            >
+              <FolderInput className="w-3.5 h-3.5" />
+            </button>
+          )}
+          <button
+            onClick={onOpenCreateModal}
+            title="Create playlist"
+            className={`w-6 h-6 rounded-md flex items-center justify-center transition cursor-pointer ${!isDark ? 'bg-black/5 hover:bg-black/10 text-[#4b5563]' : 'bg-white/5 hover:bg-white/10 text-[#a7a7a7] hover:text-white'}`}
+          >
+            <Plus className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Scrollable Playlists list */}
+      <div className="flex-1 overflow-y-auto px-3 py-1 space-y-1 no-drag">
+        {/* Pinned: Liked Songs */}
+        <div
+          onClick={() => setView('liked')}
+          className={`flex items-center gap-3 p-2 rounded-xl cursor-pointer transition ${
+            currentView === 'liked'
+              ? !isDark ? 'bg-[#dce0e6]' : 'bg-[#18191c]'
+              : !isDark ? 'hover:bg-black/5' : 'hover:bg-white/5'
+          }`}
+        >
+          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#450af5] to-[#8e8ee5] flex items-center justify-center shrink-0 shadow">
+            <Heart className="w-5 h-5 text-white fill-white" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className={`font-semibold text-xs truncate ${currentView === 'liked' ? 'text-[#10b981]' : !isDark ? 'text-[#111827]' : 'text-white'}`}>
+              Liked Songs
+            </p>
+            <p className={`text-[11px] truncate mt-0.5 ${!isDark ? 'text-[#6b7280]' : 'text-[#777]'}`}>
+              Playlist • {likedSongs.length} songs
+            </p>
           </div>
         </div>
 
-        {/* Filter Chips */}
-        <div className="px-3 py-2 flex items-center gap-2">
-          <button
-            onClick={() => setFilterType(filterType === 'playlists' ? 'all' : 'playlists')}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition ${
-              filterType === 'playlists'
-                ? 'bg-white text-black'
-                : 'bg-[#232323] text-white hover:bg-[#2a2a2a]'
-            }`}
-          >
-            Playlists
-          </button>
-          <button
-            onClick={() => setFilterType(filterType === 'downloaded' ? 'all' : 'downloaded')}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition flex items-center gap-1.5 ${
-              filterType === 'downloaded'
-                ? 'bg-[#1db954] text-black font-semibold'
-                : 'bg-[#232323] text-white hover:bg-[#2a2a2a]'
-            }`}
-          >
-            <ArrowDownToLine className="w-3 h-3" />
-            <span>Downloaded</span>
-          </button>
+        {/* Pinned: Offline Downloads */}
+        <div
+          onClick={() => setView('downloaded')}
+          className={`flex items-center gap-3 p-2 rounded-xl cursor-pointer transition ${
+            currentView === 'downloaded'
+              ? !isDark ? 'bg-[#dce0e6]' : 'bg-[#18191c]'
+              : !isDark ? 'hover:bg-black/5' : 'hover:bg-white/5'
+          }`}
+        >
+          <div className="w-10 h-10 rounded-lg bg-[#1db954]/20 border border-[#1db954]/40 flex items-center justify-center shrink-0">
+            <ArrowDownToLine className="w-5 h-5 text-[#10b981]" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className={`font-semibold text-xs truncate ${currentView === 'downloaded' ? 'text-[#10b981]' : !isDark ? 'text-[#111827]' : 'text-white'}`}>
+              Downloaded Tracks
+            </p>
+            <p className={`text-[11px] truncate mt-0.5 ${!isDark ? 'text-[#6b7280]' : 'text-[#777]'}`}>
+              Offline • {downloadedTracks.length} songs
+            </p>
+          </div>
         </div>
 
-        {/* Scrollable list */}
-        <div className="flex-1 overflow-y-auto px-2 py-1 space-y-1">
-          {/* Pinned: Liked Songs */}
-          {(filterType === 'all' || filterType === 'playlists') && (
-            <div
-              onClick={() => setView('liked')}
-              className={`flex items-center gap-3 p-2 rounded-md cursor-pointer transition ${
-                currentView === 'liked' ? 'bg-[#282828]' : 'hover:bg-[#1a1a1a]'
-              }`}
-            >
-              <div className="w-12 h-12 rounded bg-gradient-to-br from-[#450af5] to-[#8e8ee5] flex items-center justify-center shrink-0 shadow">
-                <Heart className="w-5 h-5 text-white fill-white" />
-              </div>
+        {/* User Playlists */}
+        {playlists.filter((pl) => !pl.id.startsWith('curated_')).map((pl) => (
+          <div
+            key={pl.id}
+            onClick={() => {
+              setView('playlist', pl.id);
+            }}
+            className={`group flex items-center justify-between p-2 rounded-xl cursor-pointer transition ${
+              currentView === 'playlist' && pl.id === selectedPlaylistId
+                ? !isDark ? 'bg-[#dce0e6]' : 'bg-[#18191c]'
+                : !isDark ? 'hover:bg-black/5' : 'hover:bg-white/5'
+            }`}
+          >
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              {pl.cover ? (
+                <img
+                  src={pl.cover}
+                  alt={pl.name}
+                  className="w-10 h-10 rounded-lg object-cover shrink-0"
+                />
+              ) : (
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${!isDark ? 'bg-[#e5e7eb]' : 'bg-[#202124]'}`}>
+                  <ListMusic className={`w-5 h-5 ${!isDark ? 'text-[#6b7280]' : 'text-[#777]'}`} />
+                </div>
+              )}
               <div className="min-w-0 flex-1">
-                <p className={`font-medium truncate ${currentView === 'liked' ? 'text-[#1db954]' : 'text-white'}`}>
-                  Liked Songs
+                <p className={`font-semibold text-xs truncate ${
+                  currentView === 'playlist' && pl.id === selectedPlaylistId
+                    ? 'text-[#10b981]'
+                    : !isDark ? 'text-[#111827]' : 'text-white'
+                }`}>
+                  {pl.name}
                 </p>
-                <p className="text-xs text-[#a7a7a7] truncate">
-                  Playlist • {likedSongs.length} songs
+                <p className={`text-[11px] truncate mt-0.5 ${!isDark ? 'text-[#6b7280]' : 'text-[#777]'}`}>
+                  Playlist • {(pl.tracks || []).length} songs
                 </p>
               </div>
             </div>
-          )}
 
-          {/* Pinned: Offline Downloads */}
-          {(filterType === 'all' || filterType === 'downloaded') && (
-            <div
-              onClick={() => setView('downloaded')}
-              className={`flex items-center gap-3 p-2 rounded-md cursor-pointer transition ${
-                currentView === 'downloaded' ? 'bg-[#282828]' : 'hover:bg-[#1a1a1a]'
-              }`}
+            {/* Delete playlist button */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                if (confirm(`Delete playlist "${pl.name}"?`)) {
+                  deletePlaylist(pl.id);
+                }
+              }}
+              className="opacity-0 group-hover:opacity-100 text-[#777] hover:text-red-400 p-1 rounded transition cursor-pointer"
+              title="Delete playlist"
             >
-              <div className="w-12 h-12 rounded bg-[#1db954]/20 border border-[#1db954]/40 flex items-center justify-center shrink-0">
-                <ArrowDownToLine className="w-6 h-6 text-[#1db954]" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className={`font-medium truncate ${currentView === 'downloaded' ? 'text-[#1db954]' : 'text-white'}`}>
-                  Downloaded Tracks
-                </p>
-                <p className="text-xs text-[#a7a7a7] truncate">
-                  Offline • {downloadedTracks.length} songs
-                </p>
-              </div>
-            </div>
-          )}
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        ))}
 
-          {/* User & Curated Playlists */}
-          {filterType !== 'downloaded' &&
-            playlists.map((pl) => (
-              <div
-                key={pl.id}
-                onClick={() => {
-                  setSelectedPlaylistId(pl.id);
-                  setView('playlist');
-                }}
-                className={`group flex items-center justify-between p-2 rounded-md cursor-pointer transition ${
-                  currentView === 'playlist' && pl.id === setSelectedPlaylistId
-                    ? 'bg-[#282828]'
-                    : 'hover:bg-[#1a1a1a]'
-                }`}
+        {/* Recently Played Songs List in Sidebar */}
+        {recentTracks.length > 0 && (
+          <div className={`pt-3 pb-2 border-t mt-2 ${!isDark ? 'border-[#dcdfe4]' : 'border-white/5'}`}>
+            <div className="px-2 pb-1.5 flex items-center justify-between">
+              <span className={`text-[10px] font-bold tracking-wider uppercase ${!isDark ? 'text-[#8a92a0]' : 'text-[#666]'}`}>RECENT SONGS</span>
+              <button
+                onClick={() => setView('recents')}
+                className="text-[10px] text-[#10b981] hover:underline font-semibold cursor-pointer"
               >
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  {pl.cover ? (
-                    <img
-                      src={pl.cover}
-                      alt={pl.name}
-                      className="w-12 h-12 rounded object-cover shrink-0"
-                    />
-                  ) : (
-                    <div className="w-12 h-12 rounded bg-[#282828] flex items-center justify-center shrink-0">
-                      <ListMusic className="w-6 h-6 text-[#a7a7a7]" />
-                    </div>
-                  )}
+                See all
+              </button>
+            </div>
+            <div className="space-y-0.5">
+              {recentTracks.slice(0, 5).map((t) => (
+                <div
+                  key={`side-rec-${t.id}`}
+                  onClick={() => playTrack(t, recentTracks)}
+                  className={`group flex items-center gap-2.5 px-2 py-1.5 rounded-lg cursor-pointer transition ${!isDark ? 'hover:bg-black/5' : 'hover:bg-white/5'}`}
+                  title={`Play "${t.title}"`}
+                >
+                  <img
+                    src={t.thumbnail || 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=80'}
+                    alt={t.title}
+                    className="w-7 h-7 rounded-md object-cover bg-[#222] shrink-0"
+                  />
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium text-white truncate group-hover:text-white">
-                      {pl.name}
+                    <p className={`text-xs truncate font-medium ${currentTrack?.id === t.id ? 'text-[#10b981]' : !isDark ? 'text-[#111827] group-hover:text-black' : 'text-white/80 group-hover:text-white'}`}>
+                      {t.title}
                     </p>
-                    <p className="text-xs text-[#a7a7a7] truncate">
-                      Playlist • {(pl.tracks || []).length} songs
+                    <p className={`text-[10px] truncate ${!isDark ? 'text-[#6b7280]' : 'text-[#666]'}`}>
+                      {t.artist}
                     </p>
                   </div>
                 </div>
-
-                {/* Delete button if custom user playlist */}
-                {pl.id.startsWith('pl_') && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (confirm(`Delete playlist "${pl.name}"?`)) {
-                        deletePlaylist(pl.id);
-                      }
-                    }}
-                    className="opacity-0 group-hover:opacity-100 text-[#a7a7a7] hover:text-red-400 p-1 rounded transition"
-                    title="Delete playlist"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-            ))}
-        </div>
-
-        {/* Offline Status & Mac Storage Footer */}
-        <div className="p-3 bg-[#181818] border-t border-[#252525] space-y-2">
-          {/* Offline Mode Switch */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <WifiOff className={`w-4 h-4 ${isOfflineOnly ? 'text-[#1db954]' : 'text-[#a7a7a7]'}`} />
-              <span className="text-xs font-medium text-[#ccc]">Offline Mode</span>
+              ))}
             </div>
-            <button
-              onClick={toggleOfflineOnly}
-              className={`w-9 h-5 rounded-full transition relative p-0.5 ${
-                isOfflineOnly ? 'bg-[#1db954]' : 'bg-[#3e3e3e]'
-              }`}
-            >
-              <div
-                className={`w-4 h-4 rounded-full bg-white transition transform ${
-                  isOfflineOnly ? 'translate-x-4' : 'translate-x-0'
-                }`}
-              />
-            </button>
           </div>
+        )}
+      </div>
 
-          {/* Storage on Mac */}
-          <div className="flex items-center justify-between text-[11px] text-[#888] pt-1">
-            <span>Mac Storage: {storageStats.totalFormatted}</span>
-            <button
-              onClick={openDownloadsFolder}
-              title="Reveal offline songs in Finder"
-              className="flex items-center gap-1 text-[#1db954] hover:underline"
-            >
-              <FolderOpen className="w-3.5 h-3.5" />
-              <span>Finder</span>
-            </button>
-          </div>
+      {/* Mac Storage Footer */}
+      <div className={`p-3 border-t shrink-0 no-drag ${!isDark ? 'bg-[#e4e6ea] border-[#dcdfe4] text-[#6b7280]' : 'bg-[#0a0b0d] border-white/5 text-[#666]'}`}>
+        <div className="flex items-center justify-between text-[11px]">
+          <span>Mac Storage: {storageStats.totalFormatted}</span>
+          <button
+            onClick={openDownloadsFolder}
+            title="Reveal offline songs in Finder"
+            className="flex items-center gap-1 text-[#10b981] hover:underline cursor-pointer"
+          >
+            <FolderOpen className="w-3.5 h-3.5" />
+            <span>Finder</span>
+          </button>
         </div>
       </div>
     </aside>

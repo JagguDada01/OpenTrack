@@ -1,108 +1,159 @@
-# Dipufy for macOS 🎵 (Spotify Desktop Clone with Offline Storage)
+# OpenTrack 🎵
 
 <p align="center">
-  <img src="./public/logo.png" width="120" height="120" alt="Dipufy Logo" />
+  <img src="./public/logo.png" width="128" height="128" alt="OpenTrack Logo" />
 </p>
 
-> A high-fidelity Spotify desktop app for Mac that allows you to search, stream, and download songs directly to your local macOS storage (`~/Music/Dipufy/downloads/`) for true 100% offline playback with zero buffering.
+<p align="center">
+  <strong>High-Fidelity Modern Music Streaming &amp; True Offline Desktop Player for macOS</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/JagguDada01/OpenTrack/releases/latest">
+    <img src="https://img.shields.io/badge/version-2.0.0-1ed760?style=flat-square&labelColor=121212" alt="Version 2.0.0" />
+  </a>
+  <img src="https://img.shields.io/badge/platform-macOS%20(Apple%20Silicon)-38bdf8?style=flat-square&labelColor=121212" alt="Platform macOS" />
+  <img src="https://img.shields.io/badge/electron-45.0.0-a855f7?style=flat-square&labelColor=121212" alt="Electron 45" />
+  <img src="https://img.shields.io/badge/react-19.3.1-61dafb?style=flat-square&labelColor=121212" alt="React 19" />
+  <img src="https://img.shields.io/badge/tailwind-4.3.3-38bdf8?style=flat-square&labelColor=121212" alt="Tailwind 4" />
+  <a href="./LICENSE">
+    <img src="https://img.shields.io/badge/license-MIT-white?style=flat-square&labelColor=121212" alt="MIT License" />
+  </a>
+</p>
 
 ---
 
-## 📦 Download & Release (.dmg)
+> **OpenTrack** is an open-source desktop music player for macOS that combines fast online audio streaming with **100% DRM-free local offline storage**. Download songs and album artwork directly to your Mac (`~/Music/OpenTrack/downloads/`) with a single click and enjoy instant playback over a native range-enabled local protocol with zero buffering.
 
-The ready-to-install macOS release installer is located at:
-- **DMG Installer**: [`release/Dipufy-1.0.0-arm64.dmg`](file:///Users/jagjeetkumar/dipufy/release/Dipufy-1.0.0-arm64.dmg)
-- **Standalone App Bundle**: [`release/mac-arm64/Dipufy.app`](file:///Users/jagjeetkumar/dipufy/release/mac-arm64/Dipufy.app)
+---
 
-To open or install it:
-1. Double-click [`Dipufy-1.0.0-arm64.dmg`](file:///Users/jagjeetkumar/dipufy/release/Dipufy-1.0.0-arm64.dmg)
-2. Drag **Dipufy** to your **Applications** folder.
+## 📦 Download for macOS
 
-To rebuild the DMG anytime:
+| Platform | Package | Download | Notes |
+| :--- | :--- | :--- | :--- |
+| **macOS (Apple Silicon — M1/M2/M3/M4)** | `.dmg` | [**Download OpenTrack.dmg (v2.0.0)**](https://github.com/JagguDada01/OpenTrack/releases/latest/download/OpenTrack.dmg) | Direct installer image ([All Releases](https://github.com/JagguDada01/OpenTrack/releases)) |
+
+### macOS Installation Instructions
+1. Download [`OpenTrack.dmg`](https://github.com/JagguDada01/OpenTrack/releases/latest/download/OpenTrack.dmg) from the [Latest Release](https://github.com/JagguDada01/OpenTrack/releases/latest).
+2. Open `OpenTrack.dmg` and drag **OpenTrack** into your **Applications** folder.
+3. Launch **OpenTrack** from Spotlight or Applications. *(If macOS Gatekeeper warns on an unsigned open-source build, right-click **OpenTrack.app** → **Open**, or run `xattr -cr /Applications/OpenTrack.app` in Terminal.)*
+
+---
+
+## ✨ Feature Overview
+
+### 1. ⚡ High-Fidelity Audio & Offline Storage
+- **1-Click MP3 Downloads**: Save any track or playlist locally (configurable 128 / 256 / 320 kbps) along with album artwork.
+- **True Offline Playback**: Downloaded audio files live in `~/Music/OpenTrack/downloads/` and stream via `opentrack-media://` with HTTP `Range` support for instant seeking.
+- **Custom Download Folder & Finder Reveal**: Choose a custom storage path (including external drives) in Settings, or reveal downloaded `.mp3` files directly in Finder.
+- **Playback Engine**: Real-time download progress/speed tracking, crossfade (0–12s), optional volume normalization, autoplay toggle, and playback position memory.
+
+### 2. 🤖 Synchronized Lyrics & AI Transcription
+- **Time-Synced Lyrics (LRCLIB)**: Auto-scrolling karaoke lyrics with active-line focus, blur depth transitions, and click-to-seek.
+- **Optional AI Lyrics & Voice Search (BYOK)**: Bring your own Google Gemini API key in Settings to transcribe audio tracks without database lyrics or run voice search queries.
+
+### 3. 🔍 Music Search & Audio Recognition
+- **Song Recognition (Shazam-Style)**: Identify music playing from your microphone or uploaded audio files (`.mp3`, `.wav`, `.m4a`, `.ogg`, `.flac`, `.webm`) via `music-recognizer` + FFmpeg, then play, like, queue, or download matches directly.
+- **Catalog Search & Suggestions**: Autocomplete suggestions with keyboard navigation and global shortcut isolation while typing.
+- **Curated Home Feed**: Time-of-day greetings, recently played quick-play grid, and curated regional/global charts.
+
+### 4. 📚 Library, Playlists & Multi-Platform Import
+- **Recently Played & Liked Songs**: Automatic listening history and instant favorites collection.
+- **Playlist Importer**: Import from **Spotify**, **YouTube / YouTube Music**, **Apple Music**, local `.m3u`/`.m3u8`/`.csv`/`.json`/`.txt` files, or raw `Artist - Title` tracklists with live preview and track selection.
+- **Batch Downloads**: Queue entire playlists for offline listening.
+
+### 5. 🎨 macOS Native Experience & System Integration
+- **Frameless Native Window**: `hiddenInset` titlebar traffic lights, draggable header, persisted window size/position, and full-window expanded player view.
+- **Themes & Ambient Aura**: Dark, Light, and Match System modes, accent color options (Green, Blue, Purple), and optional ambient background vignettes.
+- **Menu Bar Popover, Touch Bar & Media Keys**: Compact menu bar mini-player popover, macOS Touch Bar controls, global hardware media keys, sleep timer (15m / 30m / 45m / 1h / End of Track / custom), and optional Launch at Login.
+
+---
+
+## ⌨️ macOS Keyboard Shortcuts
+
+| Shortcut | Action | Scope |
+| :--- | :--- | :--- |
+| <kbd>Space</kbd> | Play / Pause | Global (ignored in text inputs) |
+| <kbd>⌘</kbd> + <kbd>→</kbd> | Next Track | Global |
+| <kbd>⌘</kbd> + <kbd>←</kbd> | Previous Track (or restart if > 3s) | Global |
+| <kbd>⌘</kbd> + <kbd>↑</kbd> | Volume Up (+5%) | Global |
+| <kbd>⌘</kbd> + <kbd>↓</kbd> | Volume Down (-5%) | Global |
+| <kbd>Esc</kbd> | Close Full Player, Lyrics, or Queue | Modal / Overlay |
+| <kbd>↑</kbd> / <kbd>↓</kbd> / <kbd>Enter</kbd> | Navigate & submit suggestions | Search Bar |
+
+---
+
+## 📁 Local Data Hierarchy on macOS
+
+```text
+~/Music/OpenTrack/
+├── downloads/           # Offline .mp3 audio files and .jpg covers
+└── data/                # Local JSON state (library, playlists, liked, history, settings, caches)
+```
+
+---
+
+## 🛠️ Architecture & Tech Stack
+
+```mermaid
+flowchart TD
+    subgraph UI ["Frontend (React 19 + Vite 8 + Tailwind CSS 4)"]
+        ReactApp["React UI & Views"]
+        Contexts["LibraryContext & PlayerContext"]
+        APIBridge["apiBridge.js"]
+    end
+
+    subgraph Desktop ["macOS Shell (Electron 45)"]
+        Main["main.cjs (Window, Tray, Touch Bar, Menus)"]
+        Preload["preload.cjs (Context Isolation)"]
+        MusicService["musicService.cjs (Backend Engine)"]
+        NativeProto["opentrack-media:// (Range Protocol)"]
+    end
+
+    subgraph Tools ["Local Engines & APIs"]
+        Extractors["yt-dlp / FFmpeg / music-recognizer"]
+        LocalDisk["~/Music/OpenTrack/"]
+        ExternalAPIs["LRCLIB & Gemini API (Optional BYOK)"]
+    end
+
+    ReactApp --> Contexts --> APIBridge --> Preload --> Main --> MusicService
+    MusicService --> Extractors & LocalDisk & ExternalAPIs
+    NativeProto --> LocalDisk
+```
+
+---
+
+## 🚀 Development & Building from Source
+
+### Prerequisites
+- **macOS** (Apple Silicon or Intel)
+- **Node.js** v20+ and **npm** v10+
+- **FFmpeg** & **yt-dlp** (for audio downloading, format conversion, and recognition):
+  ```bash
+  brew install ffmpeg yt-dlp
+  ```
+
+### Run Locally
 ```bash
+# Clone the repository
+git clone https://github.com/JagguDada01/OpenTrack.git
+cd OpenTrack
+
+# Install dependencies
+npm install
+
+# Run in development mode (Vite + Electron)
+npm run dev
+```
+
+### Build Production `.dmg`
+```bash
+# Build frontend and package macOS DMG into release/
 npm run dist
 ```
 
 ---
 
-## ✨ Features
+## 📄 License
 
-- **Mac Native Design**:
-  - Frameless macOS dark UI with inset traffic light controls.
-  - Spotify-identical dark aesthetic (`#121212`, `#1db954` Spotify green accents, animated audio equalizer bars).
-  - Native macOS drag bar and media keys / MediaSession API integration.
-
-- **Offline Download & Storage Engine**:
-  - Download any song in high quality (up to 320kbps MP3) with 1 click.
-  - All downloaded audio files and album artwork are kept offline in `~/Music/Dipufy/downloads/`.
-  - Offline songs play directly from disk via custom `dipufy-media://` range-supporting protocol with 0 latency and 0 internet usage.
-  - "Reveal in Finder" button to access, inspect, or copy your downloaded MP3 files anytime.
-  - "Offline Mode" switch to simulate or enjoy pure offline listening without internet.
-  - Real-time download progress tracking (speed, ETA, and percentage).
-
-- **Global Music Search & Discovery**:
-  - Search millions of songs, artists, and albums.
-  - Instant streaming playback with intelligent audio caching.
-  - Browse-all genre grids (Pop, Hip-Hop, Rock, Lo-Fi, EDM, Acoustic, Bollywood, Punjabi).
-  - Curated home playlists ("Today's Top Hits", "Deep Focus Lo-Fi", "Rock Classics").
-
-- **Playlist & Library Management**:
-  - "Liked Songs" collection with Spotify's signature purple gradient hero.
-  - Create and manage custom user playlists.
-  - One-click batch download button for full playlists or search results.
-
-- **Synchronized Lyrics (LRCLIB Integration)**:
-  - Real-time synced lyrics that scroll and highlight in sync with the song playback.
-  - Full-screen lyrics view with smooth gradients.
-
-- **Bottom Player & Controls**:
-  - Full playback controls: Play/Pause, Next, Previous, Shuffle, Repeat (Off, All, One).
-  - Interactive seek slider with hover previews and elapsed/total duration.
-  - Volume control with mute toggle.
-  - Slide-out queue drawer showing "Now Playing" and upcoming songs.
-
----
-
-## ⌨️ Mac Keyboard Shortcuts
-
-| Shortcut | Action |
-| :--- | :--- |
-| <kbd>Space</kbd> | Play / Pause |
-| <kbd>⌘</kbd> + <kbd>→</kbd> | Next Track |
-| <kbd>⌘</kbd> + <kbd>←</kbd> | Previous Track (or restart track if > 3s) |
-| <kbd>⌘</kbd> + <kbd>↑</kbd> | Volume Up (+5%) |
-| <kbd>⌘</kbd> + <kbd>↓</kbd> | Volume Down (-5%) |
-
----
-
-## 📁 Storage Location on macOS
-
-All offline files and library data are saved directly inside your user directory:
-- **Audio & Thumbnails**: `~/Music/Dipufy/downloads/` (`.mp3` & `.jpg`)
-- **Library & Playlists JSON**: `~/Music/Dipufy/data/`
-
-You can click **"Reveal in Finder"** in the sidebar or in the Downloaded tab to view your downloaded songs directly in macOS Finder.
-
----
-
-## 🚀 How to Run
-
-### Quick Start (Production Mode)
-```bash
-npm start
-```
-
-### Development Mode (with Live Hot-Reloading)
-```bash
-npm run dev
-```
-
----
-
-## 🛠️ Architecture
-
-- **Shell**: Electron 45 (Chromium + Node.js)
-- **Frontend**: React 19 + Vite + Tailwind CSS v4 + Lucide React
-- **Audio Extraction**: `yt-dlp` & `ffmpeg`
-- **Streaming Protocol**: Custom `dipufy-media://` handler with `net.fetch(pathToFileURL)` supporting HTTP Range audio seeking
-- **Lyrics Engine**: LRCLIB Synced Lyrics API
+OpenTrack is open-source software licensed under the [MIT License](./LICENSE).

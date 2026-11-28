@@ -1,6 +1,6 @@
 {
-  "appId": "com.jagjeet.dipufy",
-  "productName": "Dipufy",
+  "appId": "com.jagjeet.opentrack",
+  "productName": "OpenTrack",
   "directories": {
     "output": "release",
     "buildResources": "build"
@@ -8,6 +8,7 @@
   "files": [
     "dist/**/*",
     "electron/**/*",
+    "build/**/*",
     "package.json"
   ],
   "mac": {
@@ -23,7 +24,7 @@
     "hardenedRuntime": false
   },
   "dmg": {
-    "title": "Dipufy Installer",
+    "title": "OpenTrack Installer",
     "icon": "build/icon.icns",
     "contents": [
       {

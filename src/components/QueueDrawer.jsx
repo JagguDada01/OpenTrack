@@ -10,7 +10,7 @@ export default function QueueDrawer({ isOpen, onClose }) {
   const upcomingTracks = queue.slice(queueIndex + 1);
 
   return (
-    <aside className="w-80 bg-[#121212] border-l border-[#282828] flex flex-col h-full z-30 select-none shadow-2xl">
+    <aside className="fixed xl:relative right-0 top-0 bottom-[64px] md:bottom-[74px] xl:bottom-0 w-80 max-w-[85vw] bg-[#141414]/95 backdrop-blur-xl border-l border-[#282828] flex flex-col h-auto xl:h-full z-50 xl:z-20 select-none shadow-2xl shrink-0 animate-in slide-in-from-right duration-200">
       {/* Header */}
       <div className="p-4 flex items-center justify-between border-b border-[#282828]">
         <h2 className="font-bold text-white text-base">Queue</h2>

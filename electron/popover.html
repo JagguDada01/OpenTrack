@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>OpenTrack Controls</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    body {
+      background: rgba(22, 28, 35, 0.95);
+      backdrop-filter: blur(40px);
+      -webkit-backdrop-filter: blur(40px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", sans-serif;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+    /* --- Top Now Playing Card --- */
+    .top-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .art-container {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #151a21;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+    .art-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .art-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #102a1b 0%, #0a110d 100%);
+      color: #1ed760;
+    }
+    .content-column {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .artist-text {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .artist-text:hover {
+      text-decoration: underline;
+    }
+    .title-text {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #8fa0b5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .title-text:hover {
+      color: #b8c8d8;
+    }
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      margin-top: 7px;
+    }
+    .btn-ctrl {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #8fa0b5;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      padding: 2px;
+      border-radius: 50%;
+    }
+    .btn-ctrl:hover {
+      color: #ffffff;
+      transform: scale(1.12);
+    }
+    .btn-ctrl:active {
+      transform: scale(0.92);
+    }
+    .btn-play {
+      color: #dbe4ee;
+    }
+    .btn-play:hover {
+      color: #ffffff;
+      transform: scale(1.15);
+    }
+
+    /* --- Progress Section --- */
+    .progress-section {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      margin-bottom: 6px;
+    }
+    .time-str {
+      font-size: 10px;
+      font-weight: 600;
+      color: #8fa0b5;
+      font-variant-numeric: tabular-nums;
+      min-width: 30px;
+    }
+    .time-str.right {
+      text-align: right;
+    }
+    .progress-track {
+      flex: 1;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: height 0.15s ease;
+    }
+    .progress-track:hover {
+      height: 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #1ed760;
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.15s linear;
+    }
+
+    /* --- Divider --- */
+    .divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+      margin: 4px 0 6px 0;
+    }
+
+    /* --- Stacked Options Below (Sleep Timer, Hide/Open, Quit) --- */
+    .options-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sleep-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .sleep-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #a0afbf;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .sleep-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sleep-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .sleep-pill:hover {
+      background: #1ed760;
+      color: #000;
+    }
+    .sleep-pill.active {
+      background: #1ed760;
+      color: #000;
+    }
+    .menu-action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #dbe4ee;
+      transition: all 0.12s ease;
+    }
+    .menu-action-row:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+    .menu-action-row.quit:hover {
+      background: rgba(239, 68, 68, 0.18);
+      color: #ef4444;
+    }
+    .shortcut-badge {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.4);
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Section: Art + Metadata + 3 Side-by-Side Clickable Buttons -->
+  <div class="top-section">
+    <div class="art-container" id="artContainer" title="Open OpenTrack">
+      <img id="artImg" class="art-img" src="" style="display: none;" />
+      <div id="artPlaceholder" class="art-placeholder">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="content-column">
+      <span class="artist-text" id="artistName" title="Open OpenTrack">OpenTrack</span>
+      <span class="title-text" id="trackTitle" title="Open OpenTrack">Ready to play</span>
+
+      <!-- 3 Buttons side-by-side on ONE row: Prev, Play/Pause, Next -->
+      <div class="controls-row">
+        <!-- Previous (Double Chevron) -->
+        <button class="btn-ctrl" id="prevBtn" title="Previous Track">
+          <svg width="20" height="18" viewBox="0 0 24 20" fill="currentColor">
+            <path d="M11 3.5C11 2.3 9.6 1.7 8.7 2.4L1.8 8.6C0.9 9.4 0.9 10.6 1.8 11.4L8.7 17.6C9.6 18.3 11 17.7 11 16.5V3.5Z" />
+            <path d="M22 3.5C22 2.3 20.6 1.7 19.7 2.4L12.8 8.6C11.9 9.4 11.9 10.6 12.8 11.4L19.7 17.6C20.6 18.3 22 17.7 22 16.5V3.5Z" />
+          </svg>
+        </button>
+
+        <!-- Play / Pause (Native Pill Bars) -->
+        <button class="btn-ctrl btn-play" id="playBtn" title="Play / Pause">
+          <svg id="playIcon" width="18" height="22" viewBox="0 0 18 22" fill="currentColor">
+            <path d="M2.5 2.5C2.5 1.2 3.9 0.4 5 1.1L16.2 8.6C17.2 9.3 17.2 10.7 16.2 11.4L5 18.9C3.9 19.6 2.5 18.8 2.5 17.5V2.5Z" />
+          </svg>
+          <svg id="pauseIcon" width="18" height="22" viewBox="0 0 18 22" fill="currentColor" style="display: none;">
+            <rect x="1" y="1" width="5.5" height="20" rx="2.75" />
+            <rect x="11.5" y="1" width="5.5" height="20" rx="2.75" />
+          </svg>
+        </button>
+
+        <!-- Next (Double Chevron) -->
+        <button class="btn-ctrl" id="nextBtn" title="Next Track">
+          <svg width="20" height="18" viewBox="0 0 24 20" fill="currentColor">
+            <path d="M2 3.5C2 2.3 3.4 1.7 4.3 2.4L11.2 8.6C12.1 9.4 12.1 10.6 11.2 11.4L4.3 17.6C3.4 18.3 2 17.7 2 16.5V3.5Z" />
+            <path d="M13 3.5C13 2.3 14.4 1.7 15.3 2.4L22.2 8.6C23.1 9.4 23.1 10.6 22.2 11.4L15.3 17.6C14.4 18.3 13 17.7 13 16.5V3.5Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Bar & Timestamps -->
+  <div class="progress-section">
+    <span class="time-str" id="curTime">00:00</span>
+    <div class="progress-track" id="progressTrack" title="Seek">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <span class="time-str right" id="remTime">-00:00</span>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Stacked Options in same frame: Sleep Timer, Hide/Open, Quit -->
+  <div class="options-stack">
+    <!-- Sleep Timer Row with Pills -->
+    <div class="sleep-row">
+      <span class="sleep-label">
+        <span>⏳</span>
+        <span>Sleep Timer</span>
+      </span>
+      <div class="sleep-pills">
+        <button class="sleep-pill" onclick="setTimer(15)">15m</button>
+        <button class="sleep-pill" onclick="setTimer(30)">30m</button>
+        <button class="sleep-pill" onclick="setTimer(45)">45m</button>
+        <button class="sleep-pill" onclick="setTimer(60)">1h</button>
+        <button class="sleep-pill" onclick="setTimer(0)">Off</button>
+      </div>
+    </div>
+
+    <!-- Open / Hide OpenTrack Window -->
+    <div class="menu-action-row" id="toggleWindowBtn">
+      <span id="windowToggleLabel">Open OpenTrack</span>
+      <span class="shortcut-badge">⌘O</span>
+    </div>
+
+    <!-- Quit OpenTrack -->
+    <div class="menu-action-row quit" id="quitAppBtn">
+      <span>Quit OpenTrack</span>
+      <span class="shortcut-badge">⌘Q</span>
+    </div>
+  </div>
+
+  <script>
+    let currentDuration = 0;
+    let currentPos = 0;
+
+    function formatTime(secs) {
+      if (!secs || isNaN(secs) || secs < 0) return '00:00';
+      const m = Math.floor(secs / 60);
+      const s = Math.floor(secs % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateView(data) {
+      if (!data) return;
+
+      const title = data.title || 'Ready to play';
+      const artist = data.artist || 'OpenTrack';
+      const isPlaying = !!data.isPlaying;
+      const thumbnail = data.thumbnail || '';
+      const isWindowVisible = !!data.isWindowVisible;
+      currentDuration = data.duration || 0;
+      currentPos = data.currentTime || 0;
+
+      // Text
+      document.getElementById('artistName').textContent = artist;
+      document.getElementById('trackTitle').textContent = title;
+
+      // Play/Pause icon
+      document.getElementById('playIcon').style.display = isPlaying ? 'none' : 'block';
+      document.getElementById('pauseIcon').style.display = isPlaying ? 'block' : 'none';
+
+      // Window toggle label
+      document.getElementById('windowToggleLabel').textContent = isWindowVisible ? 'Hide OpenTrack Window' : 'Open OpenTrack';
+
+      // Artwork
+      const artImg = document.getElementById('artImg');
+      const artPlaceholder = document.getElementById('artPlaceholder');
+      if (thumbnail) {
+        artImg.src = thumbnail;
+        artImg.style.display = 'block';
+        artPlaceholder.style.display = 'none';
+      } else {
+        artImg.style.display = 'none';
+        artPlaceholder.style.display = 'flex';
+      }
+
+      // Progress bar & Timestamps
+      document.getElementById('curTime').textContent = formatTime(currentPos);
+      const rem = Math.max(0, currentDuration - currentPos);
+      document.getElementById('remTime').textContent = '-' + formatTime(rem);
+
+      const pct = currentDuration > 0 ? Math.min(100, Math.max(0, (currentPos / currentDuration) * 100)) : 0;
+      document.getElementById('progressFill').style.width = pct + '%';
+    }
+
+    // Connect with Electron IPC
+    if (window.electronAPI) {
+      window.electronAPI.onPopoverUpdate((data) => {
+        updateView(data);
+      });
+    }
+
+    // Button actions
+    document.getElementById('prevBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      window.electronAPI?.sendTrayAction?.('prev');
+    });
+
+    document.getElementById('playBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      window.electronAPI?.sendTrayAction?.('toggle');
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      window.electronAPI?.sendTrayAction?.('next');
+    });
+
+    // Clicking art or title opens main window
+    const openMainWindow = () => {
+      window.electronAPI?.openMainWindow?.();
+    };
+    document.getElementById('artContainer').addEventListener('click', openMainWindow);
+    document.getElementById('artistName').addEventListener('click', openMainWindow);
+    document.getElementById('trackTitle').addEventListener('click', openMainWindow);
+
+    // Progress bar seeking
+    document.getElementById('progressTrack').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (currentDuration <= 0) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const ratio = Math.max(0, Math.min(1, clickX / rect.width));
+      const targetTime = ratio * currentDuration;
+      window.electronAPI?.sendTrayAction?.('seek', targetTime);
+    });
+
+    // Sleep Timer helper
+    function setTimer(minutes) {
+      window.electronAPI?.sendTrayAction?.('set-sleep-timer', minutes);
+    }
+
+    // Toggle Window
+    document.getElementById('toggleWindowBtn').addEventListener('click', () => {
+      if (window.electronAPI?.toggleMainWindow) {
+        window.electronAPI.toggleMainWindow();
+      } else {
+        window.electronAPI?.openMainWindow?.();
+      }
+    });
+
+    // Quit
+    document.getElementById('quitAppBtn').addEventListener('click', () => {
+      window.electronAPI?.sendTrayAction?.('quit');
+    });
+  </script>
+</body>
+</html>
