@@ -23,7 +23,7 @@
 
 ---
 
-> **OpenTrack** is an open-source desktop music player for macOS that combines fast online audio streaming with **100% DRM-free local offline storage**. Download songs and album artwork directly to your Mac (`~/Music/OpenTrack/downloads/`) with a single click and enjoy instant playback over a native range-enabled local protocol with zero buffering.
+> **OpenTrack** is an open-source desktop music player for macOS that combines fast online audio streaming with **100% DRM-free local offline storage**. Download songs and album artwork directly to your Mac (`~/Music/OpenTrack/downloads/`) with a single click and enjoy instant playback over a native HTTP Range-enabled local protocol with zero buffering.
 
 ---
 
@@ -40,29 +40,40 @@
 
 ---
 
-## ✨ Feature Overview
+## ✨ Features
 
-### 1. ⚡ High-Fidelity Audio & Offline Storage
-- **1-Click MP3 Downloads**: Save any track or playlist locally (configurable 128 / 256 / 320 kbps) along with album artwork.
-- **True Offline Playback**: Downloaded audio files live in `~/Music/OpenTrack/downloads/` and stream via `opentrack-media://` with HTTP `Range` support for instant seeking.
+| Category | Key Capabilities |
+| :--- | :--- |
+| **Streaming & Offline Audio** | Online streaming, 1-click MP3 downloads (`128` / `256` / `320` kbps), custom `opentrack-media://` Range protocol, custom download folder, and Reveal in Finder |
+| **Playback Engine** | Crossfade (`0–12s`), optional volume normalization, autoplay toggle, shuffle/repeat, predictive next-track prefetching, queue drawer, and playback position memory |
+| **Synchronized Lyrics & AI** | Time-synced karaoke lyrics via LRCLIB with click-to-seek, plus optional BYOK Google Gemini AI lyric transcription and voice search |
+| **Song Recognition** | Shazam-style music identification from live microphone audio or uploaded audio files (`.mp3`, `.wav`, `.m4a`, `.ogg`, `.flac`, `.webm`) |
+| **Library & Playlists** | Liked Songs, Recently Played history, custom playlists, batch downloads, and playlist import from Spotify, YouTube, Apple Music, `.m3u`/`.csv`/`.json`/`.txt`, or raw text |
+| **Native macOS Integration** | Frameless `hiddenInset` window, menu bar mini-player popover, macOS Touch Bar controls, global media keys, sleep timer, Launch at Login, and Dark / Light / System themes |
+
+### Detailed Feature Breakdown
+
+#### 1. ⚡ High-Fidelity Audio & Offline Storage
+- **1-Click MP3 Downloads**: Save any track or entire playlist locally (`128`, `256`, or `320` kbps) along with album artwork.
+- **True Offline Playback**: Downloaded `.mp3` files live in `~/Music/OpenTrack/downloads/` and stream via `opentrack-media://` with HTTP `Range` support for instant seeking.
 - **Custom Download Folder & Finder Reveal**: Choose a custom storage path (including external drives) in Settings, or reveal downloaded `.mp3` files directly in Finder.
-- **Playback Engine**: Real-time download progress/speed tracking, crossfade (0–12s), optional volume normalization, autoplay toggle, and playback position memory.
+- **Audio Controls**: Real-time download progress/speed tracking, crossfade (0–12s), optional volume normalization, autoplay toggle, and playback position memory across restarts.
 
-### 2. 🤖 Synchronized Lyrics & AI Transcription
-- **Time-Synced Lyrics (LRCLIB)**: Auto-scrolling karaoke lyrics with active-line focus, blur depth transitions, and click-to-seek.
+#### 2. 🤖 Synchronized Lyrics & AI Transcription
+- **Time-Synced Lyrics (LRCLIB)**: Auto-scrolling karaoke lyrics with active-line focus, depth blur transitions, and click-to-seek.
 - **Optional AI Lyrics & Voice Search (BYOK)**: Bring your own Google Gemini API key in Settings to transcribe audio tracks without database lyrics or run voice search queries.
 
-### 3. 🔍 Music Search & Audio Recognition
-- **Song Recognition (Shazam-Style)**: Identify music playing from your microphone or uploaded audio files (`.mp3`, `.wav`, `.m4a`, `.ogg`, `.flac`, `.webm`) via `music-recognizer` + FFmpeg, then play, like, queue, or download matches directly.
+#### 3. 🔍 Music Search & Audio Recognition
+- **Song Recognition**: Identify music playing from your microphone or uploaded audio files via `music-recognizer` + FFmpeg, then play, like, queue, or download matches directly.
 - **Catalog Search & Suggestions**: Autocomplete suggestions with keyboard navigation and global shortcut isolation while typing.
 - **Curated Home Feed**: Time-of-day greetings, recently played quick-play grid, and curated regional/global charts.
 
-### 4. 📚 Library, Playlists & Multi-Platform Import
+#### 4. 📚 Library, Playlists & Multi-Platform Import
 - **Recently Played & Liked Songs**: Automatic listening history and instant favorites collection.
 - **Playlist Importer**: Import from **Spotify**, **YouTube / YouTube Music**, **Apple Music**, local `.m3u`/`.m3u8`/`.csv`/`.json`/`.txt` files, or raw `Artist - Title` tracklists with live preview and track selection.
 - **Batch Downloads**: Queue entire playlists for offline listening.
 
-### 5. 🎨 macOS Native Experience & System Integration
+#### 5. 🎨 macOS Native Experience & System Integration
 - **Frameless Native Window**: `hiddenInset` titlebar traffic lights, draggable header, persisted window size/position, and full-window expanded player view.
 - **Themes & Ambient Aura**: Dark, Light, and Match System modes, accent color options (Green, Blue, Purple), and optional ambient background vignettes.
 - **Menu Bar Popover, Touch Bar & Media Keys**: Compact menu bar mini-player popover, macOS Touch Bar controls, global hardware media keys, sleep timer (15m / 30m / 45m / 1h / End of Track / custom), and optional Launch at Login.
@@ -154,6 +165,7 @@ npm run dist
 
 ---
 
-## 📄 License
+## 📄 License & Attributions
 
-OpenTrack is open-source software licensed under the [MIT License](./LICENSE).
+- OpenTrack is open-source software licensed under the [MIT License](./LICENSE).
+- Third-party dependencies and their licenses are documented in [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md).
