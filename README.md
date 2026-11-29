@@ -32,6 +32,7 @@
 ### Option 1: Install via Homebrew (Recommended — No Gatekeeper Prompt)
 ```bash
 brew tap jaggudada01/opentrack https://github.com/JagguDada01/OpenTrack
+brew trust jaggudada01/opentrack
 brew install --cask --no-quarantine jaggudada01/opentrack/opentrack
 ```
 > Installing with `--no-quarantine` skips the macOS internet-download quarantine flag so OpenTrack launches directly without a Gatekeeper warning.
