@@ -27,16 +27,28 @@
 
 ---
 
-## 📦 Download for macOS
+## 📦 Install & Download for macOS
+
+### Option 1: Install via Homebrew (Recommended — No Gatekeeper Prompt)
+```bash
+brew tap jaggudada01/opentrack https://github.com/JagguDada01/OpenTrack
+brew install --cask --no-quarantine jaggudada01/opentrack/opentrack
+```
+> Installing with `--no-quarantine` skips the macOS internet-download quarantine flag so OpenTrack launches directly without a Gatekeeper warning.
+
+### Option 2: Direct `.dmg` Download
 
 | Platform | Package | Download | Notes |
 | :--- | :--- | :--- | :--- |
-| **macOS (Apple Silicon — M1/M2/M3/M4)** | `.dmg` | [**Download OpenTrack.dmg (v2.0.0)**](https://github.com/JagguDada01/OpenTrack/releases/latest/download/OpenTrack.dmg) | Direct installer image ([All Releases](https://github.com/JagguDada01/OpenTrack/releases)) |
+| **macOS (Apple Silicon — M1/M2/M3/M4)** | `.dmg` | [**Download OpenTrack.dmg (v2.0.0)**](https://github.com/JagguDada01/OpenTrack/releases/latest/download/OpenTrack.dmg) | Requires macOS 13 Ventura+ ([All Releases](https://github.com/JagguDada01/OpenTrack/releases)) |
 
-### macOS Installation Instructions
+#### Manual Installation Instructions
 1. Download [`OpenTrack.dmg`](https://github.com/JagguDada01/OpenTrack/releases/latest/download/OpenTrack.dmg) from the [Latest Release](https://github.com/JagguDada01/OpenTrack/releases/latest).
 2. Open `OpenTrack.dmg` and drag **OpenTrack** into your **Applications** folder.
-3. Launch **OpenTrack** from Spotlight or Applications. *(If macOS Gatekeeper warns on an unsigned open-source build, right-click **OpenTrack.app** → **Open**, or run `xattr -cr /Applications/OpenTrack.app` in Terminal.)*
+3. Open **OpenTrack** once from Applications. Because this open-source build is not notarized with a paid Apple Developer ID, macOS Gatekeeper will show a one-time warning:
+   - Click **Done** (or **Cancel**) on the popup.
+   - Open **System Settings → Privacy & Security**, scroll down to the **Security** section, and click **Open Anyway** next to `"OpenTrack" was blocked...`.
+   - *(Alternative CLI option: `xattr -cr /Applications/OpenTrack.app`)*
 
 ---
 

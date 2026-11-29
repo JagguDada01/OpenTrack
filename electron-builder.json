@@ -1,6 +1,7 @@
 {
   "appId": "com.jagjeet.opentrack",
   "productName": "OpenTrack",
+  "afterPack": "./afterPack.cjs",
   "directories": {
     "output": "release",
     "buildResources": "build"
